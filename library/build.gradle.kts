@@ -106,39 +106,39 @@ mavenPublishing {
             url = "https://github.com/ffmpegkit-maintained/whisper"
             connection = "scm:git:git://github.com/ffmpegkit-maintained/whisper.git"
             developerConnection = "scm:git:ssh://git@github.com/ffmpegkit-maintained/whisper.git"
-            // ⚠️ Le tag n'est pas deduit de la version : les conventions de tag de ce
-            // depot ont change, et un tag faux a l'air d'une reponse. Passe
-            // explicitement a la publication : -Ppublish.tag=<tag>
+            // ⚠️ The tag is not derived from the version: this repository's tag
+            // conventions have changed, and a wrong tag looks like an answer. Pass it
+            // explicitly when publishing: -Ppublish.tag=<tag>
             project.findProperty("publish.tag")?.let { tag = it.toString() }
         }
     }
 }
 
-// --- THIRD-PARTY-NOTICES : bundle automatique dans les assets de l'AAR ---
+// --- THIRD-PARTY-NOTICES: bundled automatically into the AAR's assets ---
 tasks.register<Copy>("copyThirdPartyNotices") {
     from(rootProject.file("THIRD-PARTY-NOTICES.txt"))
     into(layout.projectDirectory.dir("src/main/assets"))
 }
 tasks.named("preBuild") { dependsOn("copyThirdPartyNotices") }
 
-// ⚠️ La verification NE PEUT PAS vivre dans copyThirdPartyNotices.
+// ⚠️ The check CANNOT live inside copyThirdPartyNotices.
 //
-// Mesure du 2026-12-01 : un doFirst place dedans ne s'execute jamais quand le fichier
-// manque -- un Copy sans source est saute par Gradle (NO-SOURCE), donc la garde restait
-// verte precisement dans le cas qu'elle devait refuser. C'est le defaut qu'elle visait,
-// reproduit dans la garde elle-meme.
+// Measured 2026-12-01: a doFirst placed in there never runs when the file is missing
+// -- a Copy with no source is skipped by Gradle (NO-SOURCE), so the guard stayed green
+// in precisely the case it was meant to refuse. That is the defect it was aimed at,
+// reproduced inside the guard itself.
 //
-// Une tache separee, dont la copie depend : une dependance s'execute toujours.
+// A separate task, which the copy depends on: a dependency always runs.
 val verifyThirdPartyNotices by tasks.registering {
-    description = "Refuse un AAR sans ses avis de tiers"
-    val avis = rootProject.file("THIRD-PARTY-NOTICES.txt")
+    description = "Refuses an AAR that has no third-party notices"
+    val notices = rootProject.file("THIRD-PARTY-NOTICES.txt")
     outputs.upToDateWhen { false }
     doLast {
-        if (!avis.exists() || avis.length() < 200) {
+        if (!notices.exists() || notices.length() < 200) {
             throw GradleException(
-                "THIRD-PARTY-NOTICES.txt absent ou trop court (" +
-                    (if (avis.exists()) avis.length().toString() + " octets" else "absent") +
-                    ") : un AAR ne doit pas partir sans ses avis de tiers"
+                "THIRD-PARTY-NOTICES.txt missing or too short (" +
+                    (if (notices.exists()) notices.length().toString() + " bytes" else "missing") +
+                    "): an AAR must not ship without its third-party notices"
             )
         }
     }
