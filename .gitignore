@@ -23,3 +23,6 @@ Thumbs.db
 # Wiki pages live in the separate GitHub Wiki repo (whisper.wiki.git).
 # The wiki/ folder here is only the source used to sync them.
 /wiki/
+
+# Copie generee par copyThirdPartyNotices : la source est THIRD-PARTY-NOTICES.txt a la racine
+library/src/main/assets/THIRD-PARTY-NOTICES.txt
